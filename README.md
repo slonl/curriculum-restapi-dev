@@ -4,12 +4,22 @@ This repository contains a development environment for the opendata.slo.nl curri
 
 ## Setup
 
+Requires: node and git to be installed.
+
+from the root folder (curriculum-restapi-dev):
+
 ```bash
 ./install.sh
 docker compose up -d
 ```
 
+Once the install script is run, the apiKeys.json and editors.json need to be added in the curriculum-rest-api folder.
+
 ## Usage
+
+Requires: docker installed.
+
+from the root folder (curriculum-restapi-dev):
 
 ```bash
 docker compose up
