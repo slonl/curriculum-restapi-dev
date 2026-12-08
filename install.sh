@@ -10,7 +10,7 @@ install() {
         local sPath
         readonly sPath="${1?One parameters required: <path>}"
 
-        git -C "${sPath}"https://github.com/slonl/curriculum-registration-app.git
+        git -C "${sPath}" clone https://github.com/slonl/curriculum-registration-app.git
         npm --prefix "${sPath}/curriculum-registration-app" update
 
         git -C "${sPath}" clone https://github.com/slonl/curriculum-rest-api.git
@@ -33,12 +33,17 @@ install() {
         bash ./init.sh
         node tojsontag.mjs
         node convert.mjs "${sPath}/curriculum-store/data/schema.jsontag" "${sPath}/curriculum-store/data/curriculum.jsontag" "${sPath}/curriculum-store/data/data.jsontag"
+
+        popd
     }
 
     instantiateKeys(){
-      cd curriculum-rest-api
+      local sPath
+      readonly sPath="${1?One parameters required: <path>}"
+
+      cd "${sPath}/curriculum-rest-api"
       cp apiKeys.start.json apiKeys.json
-      cd ..
+      cd "${sPath}"
       echo "instantiated keys";
     }
 
