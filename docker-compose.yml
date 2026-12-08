@@ -16,8 +16,17 @@ services:
       - ./curriculum-rest-api/:/home/node/app
     ports:
       - "${REST_API_HOST_PORT:-4500}:4500"
+    # Serialize startup: concurrent `npm ci` runs on the macOS bind mounts can
+    # leave freshly written files unreadable (ENOENT) in the other containers.
     depends_on:
-      - curriculum-store
+      curriculum-registration:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 4500"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
     entrypoint: ["/bin/sh","-c"]
     command:
       - |
@@ -38,6 +47,15 @@ services:
       - ./curriculum-store/:/home/node/app/curriculum
     ports:
       - "${SEARCH_HOST_PORT:-3001}:3001"
+    depends_on:
+      curriculum-store:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 3001"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
     entrypoint: ["/bin/sh","-c"]
     command:
       - |
@@ -61,6 +79,12 @@ services:
       - ./curriculum-store/:/home/node/app
     ports:
       - "${STORE_HOST_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 3000"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
     entrypoint: ["/bin/sh","-c"]
     command:
       - |
@@ -79,6 +103,15 @@ services:
       - ./curriculum-registration-app/:/home/node/app
     ports:
       - "${REGISTRATION_HOST_PORT:-4930}:4930"
+    depends_on:
+      search-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 4930"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
     entrypoint: ["/bin/sh","-c"]
     command:
       - |
